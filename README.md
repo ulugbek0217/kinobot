@@ -1,0 +1,2 @@
+# kinobot
+Kino bot
