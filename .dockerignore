@@ -1,0 +1,8 @@
+.git/
+.vscode/
+.idea/
+.envrc
+.gitignore
+LICENSE
+README.md
+shell.nix

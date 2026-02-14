@@ -1,0 +1,30 @@
+services:
+  database:
+    image: postgres:17-alpine
+    container_name: kinobot-database
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: .
+    container_name: kinobot-backend
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      - database
+
+volumes:
+  pg_data:
