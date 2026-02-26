@@ -28,11 +28,11 @@ INSERT INTO users(
 `
 
 type CreateUserParams struct {
-	TelegramID   int64
-	Username     pgtype.Text
-	FirstName    string
-	IsVip        bool
-	VipExpiresAt pgtype.Timestamptz
+	TelegramID   int64              `json:"telegram_id"`
+	Username     pgtype.Text        `json:"username"`
+	FirstName    string             `json:"first_name"`
+	IsVip        bool               `json:"is_vip"`
+	VipExpiresAt pgtype.Timestamptz `json:"vip_expires_at"`
 }
 
 func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, error) {
@@ -54,6 +54,16 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.CreatedAt,
 	)
 	return i, err
+}
+
+const deleteUser = `-- name: DeleteUser :exec
+DELETE FROM users
+WHERE id = $1
+`
+
+func (q *Queries) DeleteUser(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteUser, id)
+	return err
 }
 
 const getUserById = `-- name: GetUserById :one
@@ -96,18 +106,68 @@ func (q *Queries) GetUserByTelegramId(ctx context.Context, telegramID int64) (Us
 	return i, err
 }
 
-const makeUserVip = `-- name: MakeUserVip :exec
+const listUsers = `-- name: ListUsers :many
+SELECT id, telegram_id, username, first_name, is_vip, vip_expires_at, created_at FROM users
+ORDER BY id
+LIMIT $1 OFFSET $2
+`
+
+type ListUsersParams struct {
+	Limit  int32 `json:"limit"`
+	Offset int32 `json:"offset"`
+}
+
+func (q *Queries) ListUsers(ctx context.Context, arg ListUsersParams) ([]User, error) {
+	rows, err := q.db.Query(ctx, listUsers, arg.Limit, arg.Offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []User
+	for rows.Next() {
+		var i User
+		if err := rows.Scan(
+			&i.ID,
+			&i.TelegramID,
+			&i.Username,
+			&i.FirstName,
+			&i.IsVip,
+			&i.VipExpiresAt,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const makeUserVip = `-- name: MakeUserVip :one
 UPDATE users
 SET is_vip = true, vip_expires_at = $2
 WHERE id = $1
+RETURNING id, telegram_id, username, first_name, is_vip, vip_expires_at, created_at
 `
 
 type MakeUserVipParams struct {
-	ID           int64
-	VipExpiresAt pgtype.Timestamptz
+	ID           int64              `json:"id"`
+	VipExpiresAt pgtype.Timestamptz `json:"vip_expires_at"`
 }
 
-func (q *Queries) MakeUserVip(ctx context.Context, arg MakeUserVipParams) error {
-	_, err := q.db.Exec(ctx, makeUserVip, arg.ID, arg.VipExpiresAt)
-	return err
+func (q *Queries) MakeUserVip(ctx context.Context, arg MakeUserVipParams) (User, error) {
+	row := q.db.QueryRow(ctx, makeUserVip, arg.ID, arg.VipExpiresAt)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.TelegramID,
+		&i.Username,
+		&i.FirstName,
+		&i.IsVip,
+		&i.VipExpiresAt,
+		&i.CreatedAt,
+	)
+	return i, err
 }

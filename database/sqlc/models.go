@@ -34,8 +34,8 @@ func (e *BroadcastStatus) Scan(src interface{}) error {
 }
 
 type NullBroadcastStatus struct {
-	BroadcastStatus BroadcastStatus
-	Valid           bool // Valid is true if BroadcastStatus is not NULL
+	BroadcastStatus BroadcastStatus `json:"broadcast_status"`
+	Valid           bool            `json:"valid"` // Valid is true if BroadcastStatus is not NULL
 }
 
 // Scan implements the Scanner interface.
@@ -76,8 +76,8 @@ func (e *BroadcastType) Scan(src interface{}) error {
 }
 
 type NullBroadcastType struct {
-	BroadcastType BroadcastType
-	Valid         bool // Valid is true if BroadcastType is not NULL
+	BroadcastType BroadcastType `json:"broadcast_type"`
+	Valid         bool          `json:"valid"` // Valid is true if BroadcastType is not NULL
 }
 
 // Scan implements the Scanner interface.
@@ -118,8 +118,8 @@ func (e *ContentType) Scan(src interface{}) error {
 }
 
 type NullContentType struct {
-	ContentType ContentType
-	Valid       bool // Valid is true if ContentType is not NULL
+	ContentType ContentType `json:"content_type"`
+	Valid       bool        `json:"valid"` // Valid is true if ContentType is not NULL
 }
 
 // Scan implements the Scanner interface.
@@ -141,67 +141,67 @@ func (ns NullContentType) Value() (driver.Value, error) {
 }
 
 type Broadcast struct {
-	ID           int64
-	Type         BroadcastType
-	FromChatID   int64
-	MessageID    int64
-	SuccessCount int32
-	FailCount    int32
-	Status       BroadcastStatus
-	ScheduledAt  pgtype.Timestamptz
-	SentAt       pgtype.Timestamptz
+	ID           int64              `json:"id"`
+	Type         BroadcastType      `json:"type"`
+	FromChatID   int64              `json:"from_chat_id"`
+	MessageID    int64              `json:"message_id"`
+	SuccessCount int32              `json:"success_count"`
+	FailCount    int32              `json:"fail_count"`
+	Status       BroadcastStatus    `json:"status"`
+	ScheduledAt  pgtype.Timestamptz `json:"scheduled_at"`
+	SentAt       pgtype.Timestamptz `json:"sent_at"`
 }
 
 // Telegram kanallarini saqlash uchun jadval
 type Channel struct {
-	ID int64
+	ID int64 `json:"id"`
 	// Index qo`shilgan
-	TelegramID pgtype.Text
-	Name       string
-	Url        string
-	Sort       pgtype.Int4
-	Invitable  bool
-	Mandatory  bool
-	IsDefault  bool
-	CreatedAt  pgtype.Timestamptz
+	TelegramID pgtype.Text        `json:"telegram_id"`
+	Name       string             `json:"name"`
+	Url        string             `json:"url"`
+	Sort       pgtype.Int4        `json:"sort"`
+	Invitable  bool               `json:"invitable"`
+	Mandatory  bool               `json:"mandatory"`
+	IsDefault  bool               `json:"is_default"`
+	CreatedAt  pgtype.Timestamptz `json:"created_at"`
 }
 
 type Content struct {
-	ID              int64
-	Title           string
-	Code            string
-	Type            ContentType
-	SourceChannelID int64
-	MessageID       int64
-	CreatedAt       pgtype.Timestamptz
+	ID              int64              `json:"id"`
+	Title           string             `json:"title"`
+	Code            string             `json:"code"`
+	Type            ContentType        `json:"type"`
+	SourceChannelID int64              `json:"source_channel_id"`
+	MessageID       int64              `json:"message_id"`
+	CreatedAt       pgtype.Timestamptz `json:"created_at"`
 }
 
 type ContentChannel struct {
-	ID        int64
-	ContentID int64
-	ChannelID int64
-	Sort      int32
+	ID        int64 `json:"id"`
+	ContentID int64 `json:"content_id"`
+	ChannelID int64 `json:"channel_id"`
+	Sort      int32 `json:"sort"`
 }
 
 type Episode struct {
-	ID            int64
-	ContentID     int64
-	EpisodeNumber int32
-	MessageID     int64
+	ID            int64 `json:"id"`
+	ContentID     int64 `json:"content_id"`
+	EpisodeNumber int32 `json:"episode_number"`
+	MessageID     int64 `json:"message_id"`
 }
 
 type MemberLog struct {
-	UserID     int64
-	ChannelID  int64
-	Subscribed bool
+	UserID     int64 `json:"user_id"`
+	ChannelID  int64 `json:"channel_id"`
+	Subscribed bool  `json:"subscribed"`
 }
 
 type User struct {
-	ID           int64
-	TelegramID   int64
-	Username     pgtype.Text
-	FirstName    string
-	IsVip        bool
-	VipExpiresAt pgtype.Timestamptz
-	CreatedAt    pgtype.Timestamptz
+	ID           int64              `json:"id"`
+	TelegramID   int64              `json:"telegram_id"`
+	Username     pgtype.Text        `json:"username"`
+	FirstName    string             `json:"first_name"`
+	IsVip        bool               `json:"is_vip"`
+	VipExpiresAt pgtype.Timestamptz `json:"vip_expires_at"`
+	CreatedAt    pgtype.Timestamptz `json:"created_at"`
 }

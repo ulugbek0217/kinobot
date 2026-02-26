@@ -21,7 +21,17 @@ WHERE id = $1;
 SELECT * FROM users
 WHERE telegram_id = $1;
 
--- name: MakeUserVip :exec
+-- name: MakeUserVip :one
 UPDATE users
 SET is_vip = true, vip_expires_at = $2
+WHERE id = $1
+RETURNING *;
+
+-- name: ListUsers :many
+SELECT * FROM users
+ORDER BY id
+LIMIT $1 OFFSET $2;
+
+-- name: DeleteUser :exec
+DELETE FROM users
 WHERE id = $1;
