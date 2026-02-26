@@ -4,9 +4,9 @@ import (
 	"github.com/go-telegram/bot"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/rs/zerolog"
-	"github.com/ulugbek0217/kinobot/internal/app/kbot"
-	"github.com/ulugbek0217/kinobot/internal/repository"
-	"github.com/ulugbek0217/kinobot/internal/service"
+	"github.com/ulugbek0217/kinobot/app/kbot"
+	"github.com/ulugbek0217/kinobot/repository"
+	"github.com/ulugbek0217/kinobot/service"
 )
 
 // App holds all shared fields accross the application

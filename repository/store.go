@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"github.com/ulugbek0217/kinobot/internal/database/sqlc"
+	"github.com/ulugbek0217/kinobot/database/sqlc"
 )
 
 type Store interface {

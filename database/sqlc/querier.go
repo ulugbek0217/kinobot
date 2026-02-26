@@ -10,6 +10,9 @@ import (
 
 type Querier interface {
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	GetUserById(ctx context.Context, id int64) (User, error)
+	GetUserByTelegramId(ctx context.Context, telegramID int64) (User, error)
+	MakeUserVip(ctx context.Context, arg MakeUserVipParams) error
 }
 
 var _ Querier = (*Queries)(nil)

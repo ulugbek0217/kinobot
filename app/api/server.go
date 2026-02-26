@@ -3,7 +3,7 @@ package api
 import (
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
-	"github.com/ulugbek0217/kinobot/internal/app"
+	"github.com/ulugbek0217/kinobot/app"
 )
 
 type Server struct {

@@ -3,7 +3,7 @@ package service
 import (
 	"github.com/go-telegram/bot"
 	"github.com/rs/zerolog"
-	"github.com/ulugbek0217/kinobot/internal/repository"
+	"github.com/ulugbek0217/kinobot/repository"
 )
 
 type NotificationService struct {

@@ -23,7 +23,7 @@ func RunMigrations(dsn string, logger *zerolog.Logger) {
 	}
 
 	m, err := migrate.NewWithDatabaseInstance(
-		"file://internal/database/migrations",
+		"file://database/migrations",
 		"postgres",
 		driver,
 	)

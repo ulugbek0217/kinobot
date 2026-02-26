@@ -11,11 +11,11 @@ import (
 	_ "github.com/joho/godotenv/autoload"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
-	"github.com/ulugbek0217/kinobot/internal/app"
-	"github.com/ulugbek0217/kinobot/internal/app/api"
-	"github.com/ulugbek0217/kinobot/internal/app/kbot"
-	"github.com/ulugbek0217/kinobot/internal/database"
-	"github.com/ulugbek0217/kinobot/internal/repository"
+	"github.com/ulugbek0217/kinobot/app"
+	"github.com/ulugbek0217/kinobot/app/api"
+	"github.com/ulugbek0217/kinobot/app/kbot"
+	"github.com/ulugbek0217/kinobot/database"
+	"github.com/ulugbek0217/kinobot/repository"
 )
 
 func main() {
