@@ -12,15 +12,18 @@ type Querier interface {
 	CreateBroadcast(ctx context.Context, arg CreateBroadcastParams) (Broadcast, error)
 	CreateChannel(ctx context.Context, arg CreateChannelParams) (Channel, error)
 	CreateContent(ctx context.Context, arg CreateContentParams) (Content, error)
+	CreateContentChannel(ctx context.Context, arg CreateContentChannelParams) (ContentChannel, error)
 	CreateMemberLog(ctx context.Context, arg CreateMemberLogParams) (MemberLog, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	DeleteChannel(ctx context.Context, id int64) error
 	DeleteContent(ctx context.Context, id int64) error
+	DeleteContentChannel(ctx context.Context, id int64) error
 	DeleteEpisode(ctx context.Context, id int64) error
 	DeleteUser(ctx context.Context, id int64) error
 	GetChannelById(ctx context.Context, id int64) (Channel, error)
 	GetContentByCode(ctx context.Context, code string) (Content, error)
 	GetContentById(ctx context.Context, id int64) (Content, error)
+	GetContentChannelById(ctx context.Context, id int64) (ContentChannel, error)
 	GetEpisodeById(ctx context.Context, id int64) (Episode, error)
 	GetMemberLog(ctx context.Context, arg GetMemberLogParams) (MemberLog, error)
 	GetUserById(ctx context.Context, id int64) (User, error)
@@ -29,6 +32,7 @@ type Querier interface {
 	ListBroadCastsByStatus(ctx context.Context, arg ListBroadCastsByStatusParams) ([]Broadcast, error)
 	ListBroadcasts(ctx context.Context, arg ListBroadcastsParams) ([]Broadcast, error)
 	ListChannels(ctx context.Context, arg ListChannelsParams) ([]Channel, error)
+	ListContentChannelsByContentId(ctx context.Context, contentID int64) ([]ContentChannel, error)
 	ListContents(ctx context.Context, arg ListContentsParams) ([]Content, error)
 	ListContentsByType(ctx context.Context, arg ListContentsByTypeParams) ([]Content, error)
 	ListUsers(ctx context.Context, arg ListUsersParams) ([]User, error)
@@ -37,6 +41,7 @@ type Querier interface {
 	UpdateBroadCast(ctx context.Context, arg UpdateBroadCastParams) error
 	UpdateChannel(ctx context.Context, arg UpdateChannelParams) (Channel, error)
 	UpdateContent(ctx context.Context, arg UpdateContentParams) (Content, error)
+	UpdateContentChannelSort(ctx context.Context, arg UpdateContentChannelSortParams) (ContentChannel, error)
 	UpdateEpisode(ctx context.Context, arg UpdateEpisodeParams) (Episode, error)
 	UpdateMemberLog(ctx context.Context, subscribed bool) (MemberLog, error)
 }
