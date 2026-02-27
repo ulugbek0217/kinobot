@@ -6,16 +6,21 @@ INSERT INTO contents(
     source_channel_id,
     message_id
 ) VALUES(
-    sqlc.arg('title'),
-    sqlc.arg('code'),
-    sqlc.arg('type'),
-    sqlc.arg('source_channel_id'),
-    sqlc.arg('message_id')
+    @title,
+    @code,
+    @type::content_type,
+    @source_channel_id,
+    @message_id
 ) RETURNING *;
 
 -- name: GetContentById :one
 SELECT * FROM contents
 WHERE id = $1;
+
+-- name: SearchContentByTitle :many
+SELECT id, title
+FROM contents
+WHERE title LIKE CONCAT('%', @title, '%');
 
 -- name: GetContentByCode :one
 SELECT * FROM contents
@@ -24,18 +29,24 @@ WHERE code = $1;
 -- name: UpdateContent :one
 UPDATE contents
 SET
-    title = sqlc.arg('title'),
-    code = sqlc.arg('code'),
-    type = sqlc.arg('type'),
-    source_channel_id = sqlc.arg('source_channel_id'),
-    message_id = sqlc.arg('message_id')
-WHERE id = sqlc.arg('id')
+    title = @title,
+    code = @code,
+    type = @type,
+    source_channel_id = @source_channel_id,
+    message_id = @message_id
+WHERE id = @id
 RETURNING *;
 
 -- name: ListContents :many
 SELECT * FROM contents
 ORDER BY id
-LIMIT $1 OFFSET $2;
+LIMIT @limit_val OFFSET @offset_val;
+
+-- name: ListContentsByType :many
+SELECT * FROM contents
+WHERE type = @type::content_type
+ORDER BY title ASC
+LIMIT @limit_val OFFSET @offset_val;
 
 -- name: DeleteContent :exec
 DELETE FROM contents
@@ -47,9 +58,9 @@ INSERT INTO episodes(
     episode_number,
     message_id
 ) VALUES(
-    sqlc.arg('content_id'),
-    sqlc.arg('episode_number'),
-    sqlc.arg('message_id')
+    @content_id,
+    @episode_number,
+    @message_id
 ) RETURNING *;
 
 -- name: GetEpisodeById :one
@@ -59,10 +70,10 @@ WHERE id = $1;
 -- name: UpdateEpisode :one
 UPDATE episodes
 SET
-    content_id = sqlc.arg('content_id'),
-    episode_number = sqlc.arg('episode_number'),
-    message_id = sql.arg('message_id')
-WHERE id = sqlc.arg('id')
+    content_id = @content_id,
+    episode_number = @episode_number,
+    message_id = @message_id
+WHERE id = @id
 RETURNING *;
 
 -- name: DeleteEpisode :exec

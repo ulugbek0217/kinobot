@@ -109,16 +109,16 @@ func (q *Queries) GetUserByTelegramId(ctx context.Context, telegramID int64) (Us
 const listUsers = `-- name: ListUsers :many
 SELECT id, telegram_id, username, first_name, is_vip, vip_expires_at, created_at FROM users
 ORDER BY id
-LIMIT $1 OFFSET $2
+LIMIT $2 OFFSET $1
 `
 
 type ListUsersParams struct {
-	Limit  int32 `json:"limit"`
-	Offset int32 `json:"offset"`
+	OffsetVal int32 `json:"offset_val"`
+	LimitVal  int32 `json:"limit_val"`
 }
 
 func (q *Queries) ListUsers(ctx context.Context, arg ListUsersParams) ([]User, error) {
-	rows, err := q.db.Query(ctx, listUsers, arg.Limit, arg.Offset)
+	rows, err := q.db.Query(ctx, listUsers, arg.OffsetVal, arg.LimitVal)
 	if err != nil {
 		return nil, err
 	}
@@ -147,18 +147,19 @@ func (q *Queries) ListUsers(ctx context.Context, arg ListUsersParams) ([]User, e
 
 const makeUserVip = `-- name: MakeUserVip :one
 UPDATE users
-SET is_vip = true, vip_expires_at = $2
-WHERE id = $1
+SET is_vip = true,
+    vip_expires_at = $1
+WHERE id = $2
 RETURNING id, telegram_id, username, first_name, is_vip, vip_expires_at, created_at
 `
 
 type MakeUserVipParams struct {
-	ID           int64              `json:"id"`
-	VipExpiresAt pgtype.Timestamptz `json:"vip_expires_at"`
+	ExpiresAt pgtype.Timestamptz `json:"expires_at"`
+	ID        int64              `json:"id"`
 }
 
 func (q *Queries) MakeUserVip(ctx context.Context, arg MakeUserVipParams) (User, error) {
-	row := q.db.QueryRow(ctx, makeUserVip, arg.ID, arg.VipExpiresAt)
+	row := q.db.QueryRow(ctx, makeUserVip, arg.ExpiresAt, arg.ID)
 	var i User
 	err := row.Scan(
 		&i.ID,

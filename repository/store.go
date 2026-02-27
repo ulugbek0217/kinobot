@@ -29,7 +29,7 @@ func NewStore(db *pgxpool.Pool) Store {
 func (s *sqlStore) ExecTx(ctx context.Context, fn func(sqlc.Querier) error) error {
 	tx, err := s.db.BeginTx(ctx, pgx.TxOptions{})
 	if err != nil {
-		return fmt.Errorf("tranzaksiyani boshlashda xato: %w", err)
+		return fmt.Errorf("error starting the transaction: %w", err)
 	}
 
 	q := sqlc.New(tx) // Tranzaksiya ichida yangi querier

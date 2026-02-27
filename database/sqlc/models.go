@@ -191,6 +191,7 @@ type Episode struct {
 }
 
 type MemberLog struct {
+	ID         int64 `json:"id"`
 	UserID     int64 `json:"user_id"`
 	ChannelID  int64 `json:"channel_id"`
 	Subscribed bool  `json:"subscribed"`

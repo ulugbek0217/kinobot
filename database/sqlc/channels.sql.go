@@ -66,6 +66,16 @@ func (q *Queries) CreateChannel(ctx context.Context, arg CreateChannelParams) (C
 	return i, err
 }
 
+const deleteChannel = `-- name: DeleteChannel :exec
+DELETE FROM channels
+WHERE id = $1
+`
+
+func (q *Queries) DeleteChannel(ctx context.Context, id int64) error {
+	_, err := q.db.Exec(ctx, deleteChannel, id)
+	return err
+}
+
 const getChannelById = `-- name: GetChannelById :one
 SELECT id, telegram_id, name, url, sort, invitable, mandatory, is_default, created_at FROM channels
 WHERE id = $1
@@ -91,16 +101,16 @@ func (q *Queries) GetChannelById(ctx context.Context, id int64) (Channel, error)
 const listChannels = `-- name: ListChannels :many
 SELECT id, telegram_id, name, url, sort, invitable, mandatory, is_default, created_at FROM channels
 ORDER BY id
-LIMIT $1 OFFSET $2
+LIMIT $2 OFFSET $1
 `
 
 type ListChannelsParams struct {
-	Limit  int32 `json:"limit"`
-	Offset int32 `json:"offset"`
+	OffsetVal int32 `json:"offset_val"`
+	LimitVal  int32 `json:"limit_val"`
 }
 
 func (q *Queries) ListChannels(ctx context.Context, arg ListChannelsParams) ([]Channel, error) {
-	rows, err := q.db.Query(ctx, listChannels, arg.Limit, arg.Offset)
+	rows, err := q.db.Query(ctx, listChannels, arg.OffsetVal, arg.LimitVal)
 	if err != nil {
 		return nil, err
 	}

@@ -19,7 +19,7 @@ INSERT INTO contents(
 ) VALUES(
     $1,
     $2,
-    $3,
+    $3::content_type,
     $4,
     $5
 ) RETURNING id, title, code, type, source_channel_id, message_id, created_at
@@ -164,16 +164,16 @@ func (q *Queries) InsertEpisodeToContent(ctx context.Context, arg InsertEpisodeT
 const listContents = `-- name: ListContents :many
 SELECT id, title, code, type, source_channel_id, message_id, created_at FROM contents
 ORDER BY id
-LIMIT $1 OFFSET $2
+LIMIT $2 OFFSET $1
 `
 
 type ListContentsParams struct {
-	Limit  int32 `json:"limit"`
-	Offset int32 `json:"offset"`
+	OffsetVal int32 `json:"offset_val"`
+	LimitVal  int32 `json:"limit_val"`
 }
 
 func (q *Queries) ListContents(ctx context.Context, arg ListContentsParams) ([]Content, error) {
-	rows, err := q.db.Query(ctx, listContents, arg.Limit, arg.Offset)
+	rows, err := q.db.Query(ctx, listContents, arg.OffsetVal, arg.LimitVal)
 	if err != nil {
 		return nil, err
 	}
@@ -190,6 +190,78 @@ func (q *Queries) ListContents(ctx context.Context, arg ListContentsParams) ([]C
 			&i.MessageID,
 			&i.CreatedAt,
 		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listContentsByType = `-- name: ListContentsByType :many
+SELECT id, title, code, type, source_channel_id, message_id, created_at FROM contents
+WHERE type = $1::content_type
+ORDER BY title ASC
+LIMIT $3 OFFSET $2
+`
+
+type ListContentsByTypeParams struct {
+	Type      ContentType `json:"type"`
+	OffsetVal int32       `json:"offset_val"`
+	LimitVal  int32       `json:"limit_val"`
+}
+
+func (q *Queries) ListContentsByType(ctx context.Context, arg ListContentsByTypeParams) ([]Content, error) {
+	rows, err := q.db.Query(ctx, listContentsByType, arg.Type, arg.OffsetVal, arg.LimitVal)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []Content
+	for rows.Next() {
+		var i Content
+		if err := rows.Scan(
+			&i.ID,
+			&i.Title,
+			&i.Code,
+			&i.Type,
+			&i.SourceChannelID,
+			&i.MessageID,
+			&i.CreatedAt,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const searchContentByTitle = `-- name: SearchContentByTitle :many
+SELECT id, title
+FROM contents
+WHERE title LIKE CONCAT('%', $1, '%')
+`
+
+type SearchContentByTitleRow struct {
+	ID    int64  `json:"id"`
+	Title string `json:"title"`
+}
+
+func (q *Queries) SearchContentByTitle(ctx context.Context, title interface{}) ([]SearchContentByTitleRow, error) {
+	rows, err := q.db.Query(ctx, searchContentByTitle, title)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items []SearchContentByTitleRow
+	for rows.Next() {
+		var i SearchContentByTitleRow
+		if err := rows.Scan(&i.ID, &i.Title); err != nil {
 			return nil, err
 		}
 		items = append(items, i)
@@ -248,19 +320,25 @@ UPDATE episodes
 SET
     content_id = $1,
     episode_number = $2,
-    message_id = sql.arg('message_id')
-WHERE id = $3
+    message_id = $3
+WHERE id = $4
 RETURNING id, content_id, episode_number, message_id
 `
 
 type UpdateEpisodeParams struct {
 	ContentID     int64 `json:"content_id"`
 	EpisodeNumber int32 `json:"episode_number"`
+	MessageID     int64 `json:"message_id"`
 	ID            int64 `json:"id"`
 }
 
 func (q *Queries) UpdateEpisode(ctx context.Context, arg UpdateEpisodeParams) (Episode, error) {
-	row := q.db.QueryRow(ctx, updateEpisode, arg.ContentID, arg.EpisodeNumber, arg.ID)
+	row := q.db.QueryRow(ctx, updateEpisode,
+		arg.ContentID,
+		arg.EpisodeNumber,
+		arg.MessageID,
+		arg.ID,
+	)
 	var i Episode
 	err := row.Scan(
 		&i.ID,

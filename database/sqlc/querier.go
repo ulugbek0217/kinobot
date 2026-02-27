@@ -9,9 +9,12 @@ import (
 )
 
 type Querier interface {
+	CreateBroadcast(ctx context.Context, arg CreateBroadcastParams) (Broadcast, error)
 	CreateChannel(ctx context.Context, arg CreateChannelParams) (Channel, error)
 	CreateContent(ctx context.Context, arg CreateContentParams) (Content, error)
+	CreateMemberLog(ctx context.Context, arg CreateMemberLogParams) (MemberLog, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
+	DeleteChannel(ctx context.Context, id int64) error
 	DeleteContent(ctx context.Context, id int64) error
 	DeleteEpisode(ctx context.Context, id int64) error
 	DeleteUser(ctx context.Context, id int64) error
@@ -19,16 +22,23 @@ type Querier interface {
 	GetContentByCode(ctx context.Context, code string) (Content, error)
 	GetContentById(ctx context.Context, id int64) (Content, error)
 	GetEpisodeById(ctx context.Context, id int64) (Episode, error)
+	GetMemberLog(ctx context.Context, arg GetMemberLogParams) (MemberLog, error)
 	GetUserById(ctx context.Context, id int64) (User, error)
 	GetUserByTelegramId(ctx context.Context, telegramID int64) (User, error)
 	InsertEpisodeToContent(ctx context.Context, arg InsertEpisodeToContentParams) (Episode, error)
+	ListBroadCastsByStatus(ctx context.Context, arg ListBroadCastsByStatusParams) ([]Broadcast, error)
+	ListBroadcasts(ctx context.Context, arg ListBroadcastsParams) ([]Broadcast, error)
 	ListChannels(ctx context.Context, arg ListChannelsParams) ([]Channel, error)
 	ListContents(ctx context.Context, arg ListContentsParams) ([]Content, error)
+	ListContentsByType(ctx context.Context, arg ListContentsByTypeParams) ([]Content, error)
 	ListUsers(ctx context.Context, arg ListUsersParams) ([]User, error)
 	MakeUserVip(ctx context.Context, arg MakeUserVipParams) (User, error)
+	SearchContentByTitle(ctx context.Context, title interface{}) ([]SearchContentByTitleRow, error)
+	UpdateBroadCast(ctx context.Context, arg UpdateBroadCastParams) error
 	UpdateChannel(ctx context.Context, arg UpdateChannelParams) (Channel, error)
 	UpdateContent(ctx context.Context, arg UpdateContentParams) (Content, error)
 	UpdateEpisode(ctx context.Context, arg UpdateEpisodeParams) (Episode, error)
+	UpdateMemberLog(ctx context.Context, subscribed bool) (MemberLog, error)
 }
 
 var _ Querier = (*Queries)(nil)

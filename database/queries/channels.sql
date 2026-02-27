@@ -8,25 +8,25 @@ INSERT INTO channels(
     mandatory,
     is_default
 ) VALUES(
-    sqlc.arg('telegram_id'),
-    sqlc.arg('name'),
-    sqlc.arg('url'),
-    sqlc.arg('sort'),
-    sqlc.arg('invitable'),
-    sqlc.arg('mandatory'),
-    sqlc.arg('is_default')
+    @telegram_id,
+    @name,
+    @url,
+    @sort,
+    @invitable,
+    @mandatory,
+    @is_default
 ) RETURNING *;
 
 -- name: UpdateChannel :one
 UPDATE channels
 SET
-    name = sqlc.arg('name'),
-    url = sqlc.arg('url'),
-    sort = sqlc.arg('sort'),
-    invitable = sqlc.arg('invitable'),
-    mandatory = sqlc.arg('mandatory'),
-    is_default = sqlc.arg('is_default')
-WHERE id = sqlc.arg('id')
+    name = @name,
+    url = @url,
+    sort = @sort,
+    invitable = @invitable,
+    mandatory = @mandatory,
+    is_default = @is_default
+WHERE id = @id
 RETURNING *;
 
 -- name: GetChannelById :one
@@ -36,4 +36,8 @@ WHERE id = $1;
 -- name: ListChannels :many
 SELECT * FROM channels
 ORDER BY id
-LIMIT $1 OFFSET $2;
+LIMIT @limit_val OFFSET @offset_val;
+
+-- name: DeleteChannel :exec
+DELETE FROM channels
+WHERE id = $1;

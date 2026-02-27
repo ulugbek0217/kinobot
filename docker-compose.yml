@@ -24,6 +24,7 @@ services:
     backend:
         build:
             context: .
+        image: kinobot-image
         container_name: kinobot-backend
         restart: unless-stopped
         env_file: .env

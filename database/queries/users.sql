@@ -6,11 +6,11 @@ INSERT INTO users(
   is_vip,
   vip_expires_at
 ) VALUES (
-  sqlc.arg('telegram_id'),
-  sqlc.arg('username'),
-  sqlc.arg('first_name'),
-  sqlc.arg('is_vip'),
-  sqlc.narg('vip_expires_at')
+  @telegram_id,
+  @username,
+  @first_name,
+  @is_vip,
+  @vip_expires_at
 ) RETURNING *;
 
 -- name: GetUserById :one
@@ -23,14 +23,15 @@ WHERE telegram_id = $1;
 
 -- name: MakeUserVip :one
 UPDATE users
-SET is_vip = true, vip_expires_at = $2
-WHERE id = $1
+SET is_vip = true,
+    vip_expires_at = @expires_at
+WHERE id = @id
 RETURNING *;
 
 -- name: ListUsers :many
 SELECT * FROM users
 ORDER BY id
-LIMIT $1 OFFSET $2;
+LIMIT @limit_val OFFSET @offset_val;
 
 -- name: DeleteUser :exec
 DELETE FROM users
