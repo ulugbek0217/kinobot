@@ -1,6 +1,8 @@
 package api
 
 import (
+	"fmt"
+
 	"github.com/go-playground/validator/v10"
 	"github.com/labstack/echo/v5"
 	"github.com/labstack/echo/v5/middleware"
@@ -38,25 +40,34 @@ func NewServer(app *app.App, port, jwtSecret string) *Server {
 	// Make the zerolog default logger of echo
 	logger := app.Logger
 	e.Use(middleware.RequestLoggerWithConfig(middleware.RequestLoggerConfig{
-		LogURI:     true,
-		LogStatus:  true,
-		LogLatency: true,
-		LogMethod:  true,
+		LogURI:      true,
+		LogStatus:   true,
+		LogLatency:  true,
+		LogMethod:   true,
+		LogRemoteIP: true,
 		LogValuesFunc: func(c *echo.Context, v middleware.RequestLoggerValues) error {
+			status := colorStatus(v.Status)
+			method := colorMethod(v.Method)
+			latency := fmt.Sprintf("%13s", v.Latency.String()) // O'ngga tekislash
+			ip := v.RemoteIP
 			if v.Error != nil {
 				logger.Error().
-					Str("URI", v.URI).
-					Int64("latency(ms)", v.Latency.Milliseconds()).
-					Int("status", v.Status).
-					Str("method", v.Method).
-					Msg("request")
+					Msgf("| [ECHO] | %s | %s | %s | %-7s %s",
+						status,
+						latency,
+						ip,
+						method,
+						v.URI,
+					)
 			} else {
 				logger.Info().
-					Str("URI", v.URI).
-					Int64("latency(ms)", v.Latency.Milliseconds()).
-					Int("status", v.Status).
-					Str("method", v.Method).
-					Msg("request")
+					Msgf("| [ECHO] | %s | %s | %s | %-7s %s",
+						status,
+						latency,
+						ip,
+						method,
+						v.URI,
+					)
 			}
 
 			return nil
@@ -76,6 +87,6 @@ func (s *Server) Start() error {
 	return s.router.Start(s.port)
 }
 
-func (s *Server) Stop() error {
-	return s.Stop()
-}
+// func (s *Server) Stop() error {
+// 	return s.Stop()
+// }

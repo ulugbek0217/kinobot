@@ -27,6 +27,7 @@ func main() {
 			Out:        os.Stdout,
 			NoColor:    false,
 			TimeFormat: "2006-01-02 15:04:05",
+			PartsOrder: []string{"time", "level", "message"},
 		})
 	}
 
